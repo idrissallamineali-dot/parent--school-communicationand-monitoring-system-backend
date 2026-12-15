@@ -11,9 +11,14 @@ import org.springframework.data.repository.query.Param;
 
 import com.auca.parent__school_communicationand_monitoring_system.domain.MeetingStatus;
 import com.auca.parent__school_communicationand_monitoring_system.domain.ParentMeeting;
+import com.auca.parent__school_communicationand_monitoring_system.domain.Student;
 import com.auca.parent__school_communicationand_monitoring_system.domain.Teacher;
 
 public interface ParentMeetingRepository extends JpaRepository<ParentMeeting, UUID> {
+
+    boolean existsByStudent(Student student);
+
+    boolean existsByTeacher(Teacher teacher);
 
     List<ParentMeeting> findByStatusOrderByMeetingDateAsc(MeetingStatus status);
 

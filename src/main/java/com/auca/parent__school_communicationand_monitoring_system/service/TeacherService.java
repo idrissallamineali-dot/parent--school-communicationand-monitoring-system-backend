@@ -10,6 +10,7 @@ import com.auca.parent__school_communicationand_monitoring_system.domain.Classro
 import com.auca.parent__school_communicationand_monitoring_system.domain.Subject;
 import com.auca.parent__school_communicationand_monitoring_system.domain.Teacher;
 import com.auca.parent__school_communicationand_monitoring_system.repository.ClassroomRepository;
+import com.auca.parent__school_communicationand_monitoring_system.repository.ParentMeetingRepository;
 import com.auca.parent__school_communicationand_monitoring_system.repository.SubjectRepository;
 import com.auca.parent__school_communicationand_monitoring_system.repository.TeacherRepository;
 
@@ -19,17 +20,23 @@ public class TeacherService {
     private final TeacherRepository teacherRepository;
     private final SubjectRepository subjectRepository;
     private final ClassroomRepository classroomRepository;
+    private final ParentMeetingRepository parentMeetingRepository;
 
     public TeacherService(
             TeacherRepository teacherRepository,
             SubjectRepository subjectRepository,
-            ClassroomRepository classroomRepository) {
+            ClassroomRepository classroomRepository,
+            ParentMeetingRepository parentMeetingRepository) {
         this.teacherRepository = teacherRepository;
         this.subjectRepository = subjectRepository;
         this.classroomRepository = classroomRepository;
+        this.parentMeetingRepository = parentMeetingRepository;
     }
 
     public String saveTeacher(Teacher teacher) {
+        if (teacherRepository.existsByEmailIgnoreCase(teacher.getEmail())) {
+            return "Teacher with that email already exists";
+        }
         teacherRepository.save(teacher);
         return "Teacher saved successfully";
     }
@@ -47,6 +54,10 @@ public class TeacherService {
         if (existing.isEmpty()) {
             return "The teacher with that id does not exist";
         }
+        Optional<Teacher> sameEmail = teacherRepository.findByEmailIgnoreCase(data.getEmail());
+        if (sameEmail.isPresent() && !sameEmail.get().getId().equals(id)) {
+            return "Teacher with that email already exists";
+        }
         Teacher teacher = existing.get();
         teacher.setFirstName(data.getFirstName());
         teacher.setLastName(data.getLastName());
@@ -54,7 +65,7 @@ public class TeacherService {
         if (data.getClassroom() != null) {
             teacher.setClassroom(data.getClassroom());
         }
-        if (data.getSubjects() != null) {
+        if (data.getSubjects() != null && !data.getSubjects().isEmpty()) {
             teacher.setSubjects(data.getSubjects());
         }
         teacherRepository.save(teacher);
@@ -62,10 +73,14 @@ public class TeacherService {
     }
 
     public String deleteTeacher(UUID id) {
-        if (!teacherRepository.existsById(id)) {
+        Optional<Teacher> existing = teacherRepository.findById(id);
+        if (existing.isEmpty()) {
             return "The teacher with that id does not exist";
         }
-        teacherRepository.deleteById(id);
+        if (parentMeetingRepository.existsByTeacher(existing.get())) {
+            return "Cannot delete a teacher that has parent meetings";
+        }
+        teacherRepository.delete(existing.get());
         return "Teacher deleted successfully";
     }
 

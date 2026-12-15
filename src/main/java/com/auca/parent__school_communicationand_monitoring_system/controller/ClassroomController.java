@@ -29,6 +29,9 @@ public class ClassroomController {
     @PostMapping("/save")
     public ResponseEntity<String> save(@RequestBody Classroom classroom) {
         String message = classroomService.saveClassroom(classroom);
+        if (message.equals("Classroom with that roomNumber already exists")) {
+            return new ResponseEntity<>(message, HttpStatus.CONFLICT);
+        }
         return new ResponseEntity<>(message, HttpStatus.CREATED);
     }
 
@@ -52,6 +55,9 @@ public class ClassroomController {
         if (message.equals("The classroom with that id does not exist")) {
             return new ResponseEntity<>(message, HttpStatus.NOT_FOUND);
         }
+        if (message.equals("Classroom with that roomNumber already exists")) {
+            return new ResponseEntity<>(message, HttpStatus.CONFLICT);
+        }
         return new ResponseEntity<>(message, HttpStatus.OK);
     }
 
@@ -60,6 +66,9 @@ public class ClassroomController {
         String message = classroomService.deleteClassroom(id);
         if (message.equals("The classroom with that id does not exist")) {
             return new ResponseEntity<>(message, HttpStatus.NOT_FOUND);
+        }
+        if (message.equals("Cannot delete a classroom occupied by a teacher")) {
+            return new ResponseEntity<>(message, HttpStatus.CONFLICT);
         }
         return new ResponseEntity<>(message, HttpStatus.OK);
     }

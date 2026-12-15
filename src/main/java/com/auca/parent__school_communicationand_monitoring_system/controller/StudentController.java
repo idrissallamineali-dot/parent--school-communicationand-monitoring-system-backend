@@ -30,6 +30,9 @@ public class StudentController {
     @PostMapping("/save")
     public ResponseEntity<String> save(@RequestBody Student student) {
         String message = studentService.saveStudent(student);
+        if (message.equals("Student with that regNumber already exists")) {
+            return new ResponseEntity<>(message, HttpStatus.CONFLICT);
+        }
         return new ResponseEntity<>(message, HttpStatus.CREATED);
     }
 
@@ -53,6 +56,9 @@ public class StudentController {
         if (message.equals("The student with that id does not exist")) {
             return new ResponseEntity<>(message, HttpStatus.NOT_FOUND);
         }
+        if (message.equals("Student with that regNumber already exists")) {
+            return new ResponseEntity<>(message, HttpStatus.CONFLICT);
+        }
         return new ResponseEntity<>(message, HttpStatus.OK);
     }
 
@@ -61,6 +67,9 @@ public class StudentController {
         String message = studentService.deleteStudent(id);
         if (message.equals("The student with that id does not exist")) {
             return new ResponseEntity<>(message, HttpStatus.NOT_FOUND);
+        }
+        if (message.equals("Cannot delete a student that has parent meetings")) {
+            return new ResponseEntity<>(message, HttpStatus.CONFLICT);
         }
         return new ResponseEntity<>(message, HttpStatus.OK);
     }

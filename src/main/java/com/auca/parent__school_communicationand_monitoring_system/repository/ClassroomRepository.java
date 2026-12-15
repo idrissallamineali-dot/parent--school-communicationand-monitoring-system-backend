@@ -13,6 +13,8 @@ public interface ClassroomRepository extends JpaRepository<Classroom, UUID> {
 
     Optional<Classroom> findByRoomNumber(int roomNumber);
 
+    boolean existsByRoomNumber(int roomNumber);
+
     @Query("SELECT c FROM Classroom c WHERE NOT EXISTS (SELECT t FROM Teacher t WHERE t.classroom = c) ORDER BY c.roomNumber ASC")
     List<Classroom> findFreeClassrooms();
 

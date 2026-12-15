@@ -29,6 +29,9 @@ public class SubjectController {
     @PostMapping("/save")
     public ResponseEntity<String> save(@RequestBody Subject subject) {
         String message = subjectService.saveSubject(subject);
+        if (message.equals("Subject with that name already exists")) {
+            return new ResponseEntity<>(message, HttpStatus.CONFLICT);
+        }
         return new ResponseEntity<>(message, HttpStatus.CREATED);
     }
 
@@ -52,6 +55,9 @@ public class SubjectController {
         if (message.equals("The subject with that id does not exist")) {
             return new ResponseEntity<>(message, HttpStatus.NOT_FOUND);
         }
+        if (message.equals("Subject with that name already exists")) {
+            return new ResponseEntity<>(message, HttpStatus.CONFLICT);
+        }
         return new ResponseEntity<>(message, HttpStatus.OK);
     }
 
@@ -60,6 +66,9 @@ public class SubjectController {
         String message = subjectService.deleteSubject(id);
         if (message.equals("The subject with that id does not exist")) {
             return new ResponseEntity<>(message, HttpStatus.NOT_FOUND);
+        }
+        if (message.equals("Cannot delete a subject assigned to a teacher")) {
+            return new ResponseEntity<>(message, HttpStatus.CONFLICT);
         }
         return new ResponseEntity<>(message, HttpStatus.OK);
     }

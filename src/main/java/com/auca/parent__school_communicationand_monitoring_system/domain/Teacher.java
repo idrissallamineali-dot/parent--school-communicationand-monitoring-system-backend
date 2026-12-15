@@ -1,5 +1,6 @@
 package com.auca.parent__school_communicationand_monitoring_system.domain;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -35,7 +36,7 @@ public class Teacher {
         joinColumns = @JoinColumn(name = "teacher_id"),
         inverseJoinColumns = @JoinColumn(name = "subject_id")
     )
-    private List<Subject> subjects;
+    private List<Subject> subjects = new ArrayList<>();
 
     public Teacher() {
     }

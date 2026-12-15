@@ -8,17 +8,23 @@ import org.springframework.stereotype.Service;
 
 import com.auca.parent__school_communicationand_monitoring_system.domain.Classroom;
 import com.auca.parent__school_communicationand_monitoring_system.repository.ClassroomRepository;
+import com.auca.parent__school_communicationand_monitoring_system.repository.TeacherRepository;
 
 @Service
 public class ClassroomService {
 
     private final ClassroomRepository classroomRepository;
+    private final TeacherRepository teacherRepository;
 
-    public ClassroomService(ClassroomRepository classroomRepository) {
+    public ClassroomService(ClassroomRepository classroomRepository, TeacherRepository teacherRepository) {
         this.classroomRepository = classroomRepository;
+        this.teacherRepository = teacherRepository;
     }
 
     public String saveClassroom(Classroom classroom) {
+        if (classroomRepository.existsByRoomNumber(classroom.getRoomNumber())) {
+            return "Classroom with that roomNumber already exists";
+        }
         classroomRepository.save(classroom);
         return "Classroom saved successfully";
     }
@@ -36,6 +42,10 @@ public class ClassroomService {
         if (existing.isEmpty()) {
             return "The classroom with that id does not exist";
         }
+        Optional<Classroom> sameNumber = classroomRepository.findByRoomNumber(data.getRoomNumber());
+        if (sameNumber.isPresent() && !sameNumber.get().getId().equals(id)) {
+            return "Classroom with that roomNumber already exists";
+        }
         Classroom classroom = existing.get();
         classroom.setName(data.getName());
         classroom.setRoomNumber(data.getRoomNumber());
@@ -44,10 +54,14 @@ public class ClassroomService {
     }
 
     public String deleteClassroom(UUID id) {
-        if (!classroomRepository.existsById(id)) {
+        Optional<Classroom> existing = classroomRepository.findById(id);
+        if (existing.isEmpty()) {
             return "The classroom with that id does not exist";
         }
-        classroomRepository.deleteById(id);
+        if (teacherRepository.existsByClassroom(existing.get())) {
+            return "Cannot delete a classroom occupied by a teacher";
+        }
+        classroomRepository.delete(existing.get());
         return "Classroom deleted successfully";
     }
 
